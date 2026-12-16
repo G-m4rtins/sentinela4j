@@ -1,0 +1,22 @@
+# Segredos e arquivos locais
+.env
+.env.*
+!.env.example
+.mcp.json
+CLAUDE.local.md
+*.pem
+*.key
+*.p12
+*.jks
+
+# Resultados de varredura podem conter dados do alvo
+relatorios/
+
+# Build e IDE
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+.idea/
+*.iml
+.vscode/

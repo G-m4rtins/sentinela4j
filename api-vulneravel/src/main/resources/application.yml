@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: api-vulneravel
+  config:
+    import:
+      - "optional:file:.env[.properties]"
+      - "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5434}/${POSTGRES_DB:sentinela4j}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+# Esta API é vulnerável de propósito: só aceita conexões do próprio computador.
+server:
+  address: 127.0.0.1
+  port: 8080
