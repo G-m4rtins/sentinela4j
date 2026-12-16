@@ -18,11 +18,24 @@ conseguir acessar dados de outro (BOLA/IDOR).
 Requisitos: JDK 17 ou superior e Docker.
 
 ```
-cp .env.example .env        # preencha a senha
+cp .env.example .env        # preencha POSTGRES_PASSWORD e LAB_SENHA
 docker compose up -d
 cd api-vulneravel
 ./mvnw spring-boot:run      # no PowerShell: .\mvnw.cmd spring-boot:run
 ```
+
+### Usuários do laboratório
+
+Os três são fictícios, criados na inicialização, e usam a senha definida em `LAB_SENHA`.
+
+| E-mail | Papel |
+|---|---|
+| `ana@sentinela.local` | Comum |
+| `bruno@sentinela.local` | Comum |
+| `admin@sentinela.local` | Administrador |
+
+`POST /auth/login` recebe `email` e `senha` e devolve um token JWT, válido por 1 hora ou até
+a API reiniciar. `GET /auth/eu` mostra de quem é o token enviado em `Authorization: Bearer`.
 
 A API responde em `http://127.0.0.1:8080/actuator/health`. A API e o banco só aceitam
 conexões do próprio computador. **Nunca publique a API vulnerável na internet.**

@@ -18,3 +18,8 @@ spring:
 server:
   address: 127.0.0.1
   port: 8080
+
+laboratorio:
+  # Senha dos usuários fictícios. Sem ela, a API não inicia.
+  senha: ${LAB_SENHA:}
+  validade-token: 1h
