@@ -47,6 +47,8 @@ class SegurancaConfig {
 				.authorizeHttpRequests(regras -> regras
 						.requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
 						.requestMatchers("/actuator/health").permitAll()
+						// Erros são encaminhados para /error; sem isto, um 400 ou 500 vira 401.
+						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(servidor -> servidor.jwt(Customizer.withDefaults()))
 				.build();
