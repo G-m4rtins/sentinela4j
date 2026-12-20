@@ -37,5 +37,19 @@ Os três são fictícios, criados na inicialização, e usam a senha definida em
 `POST /auth/login` recebe `email` e `senha` e devolve um token JWT, válido por 1 hora ou até
 a API reiniciar. `GET /auth/eu` mostra de quem é o token enviado em `Authorization: Bearer`.
 
+### Pedidos
+
+Cada pedido pertence a um usuário. Ana e Bruno começam com dois pedidos fictícios cada, recriados
+na inicialização se o usuário estiver sem nenhum. Todas as rotas exigem o token.
+
+| Rota | O que faz |
+|---|---|
+| `GET /pedidos` | Lista os pedidos do usuário do token |
+| `GET /pedidos/{id}` | Consulta um pedido |
+| `PUT /pedidos/{id}` | Altera `descricao` e `valor` |
+| `DELETE /pedidos/{id}` | Exclui o pedido |
+
+Pedido inexistente ou de outro usuário recebe 404, inclusive para o administrador.
+
 A API responde em `http://127.0.0.1:8080/actuator/health`. A API e o banco só aceitam
 conexões do próprio computador. **Nunca publique a API vulnerável na internet.**
