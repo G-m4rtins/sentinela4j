@@ -10,7 +10,7 @@ conseguir acessar dados de outro (BOLA/IDOR).
 
 | Pasta | O que é | Situação |
 |---|---|---|
-| `api-vulneravel/` | API Spring Boot com falhas propositais, usada como alvo de teste | Falha de autorização em pedidos |
+| `api-vulneravel/` | API Spring Boot com falhas propositais, usada como alvo de teste | Falha de autorização em pedidos, com versão corrigida |
 | `scanner/` | Linha de comando que encontra as falhas | Ainda não iniciado |
 
 ## Rodar o laboratório
@@ -54,6 +54,17 @@ Pedido inexistente recebe 404.
 **Falha intencional (BOLA/IDOR, CWE-639):** consulta, alteração e exclusão por ID não verificam o
 dono do pedido. Com o token do Bruno, dá para ler, alterar e excluir os pedidos da Ana. A listagem
 continua mostrando só os pedidos do usuário do token.
+
+### Versão corrigida
+
+Por padrão, a API inicia vulnerável. O perfil `corrigido` verifica o dono e responde 404 para pedidos
+de outro usuário, inclusive para o administrador:
+
+```
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=corrigido"
+```
+
+As duas versões usam a mesma porta e o mesmo banco: rode uma de cada vez.
 
 A API responde em `http://127.0.0.1:8080/actuator/health`. A API e o banco só aceitam
 conexões do próprio computador. **Nunca publique a API vulnerável na internet.**

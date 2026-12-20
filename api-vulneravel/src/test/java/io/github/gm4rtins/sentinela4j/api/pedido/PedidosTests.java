@@ -34,15 +34,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+/** Comportamento igual nas duas versões da API. */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-class PedidosTests {
+abstract class PedidosTests {
 
-	private static final String ANA = "ana@sentinela.local";
-	private static final String BRUNO = "bruno@sentinela.local";
-	private static final String ADMIN = "admin@sentinela.local";
-	private static final String ALTERACAO = """
+	static final String ANA = "ana@sentinela.local";
+	static final String BRUNO = "bruno@sentinela.local";
+	static final String ADMIN = "admin@sentinela.local";
+	static final String ALTERACAO = """
 			{"descricao": "Alterado", "valor": 25.50}
 			""";
 
@@ -117,23 +118,6 @@ class PedidosTests {
 		executar(get("/pedidos/{id}", pedidoDaAna), ANA).andExpect(status().isNotFound());
 	}
 
-	@ParameterizedTest
-	@ValueSource(strings = { BRUNO, ADMIN })
-	void falhaIntencionalOutroUsuarioAcessaOPedido(String email) throws Exception {
-		executar(get("/pedidos/{id}", pedidoDaAna), email)
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.usuarioId").value(anaId))
-				.andExpect(jsonPath("$.descricao").value("Pedido de teste"));
-
-		executar(alteracao(pedidoDaAna, ALTERACAO), email).andExpect(status().isOk());
-		var salvo = pedidos.findById(pedidoDaAna).orElseThrow();
-		assertThat(salvo.getDescricao()).isEqualTo("Alterado");
-		assertThat(salvo.getUsuarioId()).isEqualTo(anaId);
-
-		executar(delete("/pedidos/{id}", pedidoDaAna), email).andExpect(status().isNoContent());
-		assertThat(pedidos.existsById(pedidoDaAna)).isFalse();
-	}
-
 	@Test
 	void pedidoInexistenteRecebe404() throws Exception {
 		pedidos.deleteById(pedidoDaAna);
@@ -162,11 +146,11 @@ class PedidosTests {
 		mvc.perform(delete("/pedidos/{id}", pedidoDaAna)).andExpect(status().isUnauthorized());
 	}
 
-	private static MockHttpServletRequestBuilder alteracao(Long id, String corpo) {
+	static MockHttpServletRequestBuilder alteracao(Long id, String corpo) {
 		return put("/pedidos/{id}", id).contentType(MediaType.APPLICATION_JSON).content(corpo);
 	}
 
-	private ResultActions executar(MockHttpServletRequestBuilder requisicao, String email) throws Exception {
+	ResultActions executar(MockHttpServletRequestBuilder requisicao, String email) throws Exception {
 		var corpo = mvc.perform(post("/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""

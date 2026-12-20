@@ -8,7 +8,8 @@ API propositalmente vulnerável usada como alvo local.
 - `scanner/`: ainda não criado.
 
 ## Regras
-- As falhas da API vulnerável são intencionais: não as corrija fora da versão corrigida.
+- As falhas da API vulnerável são intencionais: não as corrija fora da versão corrigida
+  (perfil `corrigido` do Spring; sem ele, a API inicia vulnerável).
 - API e banco só podem escutar em `127.0.0.1`. Nunca fazer deploy público da API.
 - Repositório público: nunca versionar `.env`, `.mcp.json`, `CLAUDE.local.md`, relatórios de
   varredura, dados reais, caminhos pessoais ou links privados.
