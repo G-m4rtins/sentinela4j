@@ -42,9 +42,11 @@ class PedidoController {
 	}
 
 	private final PedidoRepository pedidos;
+	private final BuscaDePedido busca;
 
-	PedidoController(PedidoRepository pedidos) {
+	PedidoController(PedidoRepository pedidos, BuscaDePedido busca) {
 		this.pedidos = pedidos;
+		this.busca = busca;
 	}
 
 	@GetMapping
@@ -53,29 +55,26 @@ class PedidoController {
 	}
 
 	@GetMapping("/{id}")
-	PedidoResponse consultar(@PathVariable Long id) {
-		return PedidoResponse.de(buscar(id));
+	PedidoResponse consultar(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
+		return PedidoResponse.de(buscar(id, token));
 	}
 
 	@PutMapping("/{id}")
-	PedidoResponse alterar(@PathVariable Long id, @Valid @RequestBody AlteracaoRequest alteracao) {
-		var pedido = buscar(id);
+	PedidoResponse alterar(@PathVariable Long id, @Valid @RequestBody AlteracaoRequest alteracao,
+			@AuthenticationPrincipal Jwt token) {
+		var pedido = buscar(id, token);
 		pedido.alterar(alteracao.descricao(), alteracao.valor());
 		return PedidoResponse.de(pedidos.save(pedido));
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void excluir(@PathVariable Long id) {
-		pedidos.delete(buscar(id));
+	void excluir(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
+		pedidos.delete(buscar(id, token));
 	}
 
-	/**
-	 * FALHA INTENCIONAL (BOLA/IDOR, CWE-639): busca só pelo ID, sem verificar se o pedido pertence ao
-	 * usuário do token. Qualquer usuário autenticado consulta, altera e exclui pedidos dos outros.
-	 */
-	private Pedido buscar(Long id) {
-		return pedidos.findById(id)
+	private Pedido buscar(Long id, Jwt token) {
+		return busca.buscar(id, usuarioDo(token))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 
