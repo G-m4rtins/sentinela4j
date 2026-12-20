@@ -10,7 +10,7 @@ conseguir acessar dados de outro (BOLA/IDOR).
 
 | Pasta | O que é | Situação |
 |---|---|---|
-| `api-vulneravel/` | API Spring Boot com falhas propositais, usada como alvo de teste | Base criada |
+| `api-vulneravel/` | API Spring Boot com falhas propositais, usada como alvo de teste | Falha de autorização em pedidos |
 | `scanner/` | Linha de comando que encontra as falhas | Ainda não iniciado |
 
 ## Rodar o laboratório
@@ -49,7 +49,11 @@ na inicialização se o usuário estiver sem nenhum. Todas as rotas exigem o tok
 | `PUT /pedidos/{id}` | Altera `descricao` e `valor` |
 | `DELETE /pedidos/{id}` | Exclui o pedido |
 
-Pedido inexistente ou de outro usuário recebe 404, inclusive para o administrador.
+Pedido inexistente recebe 404.
+
+**Falha intencional (BOLA/IDOR, CWE-639):** consulta, alteração e exclusão por ID não verificam o
+dono do pedido. Com o token do Bruno, dá para ler, alterar e excluir os pedidos da Ana. A listagem
+continua mostrando só os pedidos do usuário do token.
 
 A API responde em `http://127.0.0.1:8080/actuator/health`. A API e o banco só aceitam
 conexões do próprio computador. **Nunca publique a API vulnerável na internet.**
