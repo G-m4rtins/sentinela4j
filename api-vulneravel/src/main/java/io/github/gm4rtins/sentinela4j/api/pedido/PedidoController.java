@@ -53,27 +53,29 @@ class PedidoController {
 	}
 
 	@GetMapping("/{id}")
-	PedidoResponse consultar(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
-		return PedidoResponse.de(buscar(id, token));
+	PedidoResponse consultar(@PathVariable Long id) {
+		return PedidoResponse.de(buscar(id));
 	}
 
 	@PutMapping("/{id}")
-	PedidoResponse alterar(@PathVariable Long id, @Valid @RequestBody AlteracaoRequest alteracao,
-			@AuthenticationPrincipal Jwt token) {
-		var pedido = buscar(id, token);
+	PedidoResponse alterar(@PathVariable Long id, @Valid @RequestBody AlteracaoRequest alteracao) {
+		var pedido = buscar(id);
 		pedido.alterar(alteracao.descricao(), alteracao.valor());
 		return PedidoResponse.de(pedidos.save(pedido));
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void excluir(@PathVariable Long id, @AuthenticationPrincipal Jwt token) {
-		pedidos.delete(buscar(id, token));
+	void excluir(@PathVariable Long id) {
+		pedidos.delete(buscar(id));
 	}
 
-	/** Pedido de outro usuário recebe o mesmo 404 de um inexistente, para não revelar que ele existe. */
-	private Pedido buscar(Long id, Jwt token) {
-		return pedidos.findByIdAndUsuarioId(id, usuarioDo(token))
+	/**
+	 * FALHA INTENCIONAL (BOLA/IDOR, CWE-639): busca só pelo ID, sem verificar se o pedido pertence ao
+	 * usuário do token. Qualquer usuário autenticado consulta, altera e exclui pedidos dos outros.
+	 */
+	private Pedido buscar(Long id) {
+		return pedidos.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 

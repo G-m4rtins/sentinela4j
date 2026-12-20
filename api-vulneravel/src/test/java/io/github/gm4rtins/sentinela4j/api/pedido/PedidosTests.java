@@ -119,12 +119,28 @@ class PedidosTests {
 
 	@ParameterizedTest
 	@ValueSource(strings = { BRUNO, ADMIN })
-	void pedidoDeOutroUsuarioRecebe404ENaoMuda(String email) throws Exception {
-		executar(get("/pedidos/{id}", pedidoDaAna), email).andExpect(status().isNotFound());
-		executar(alteracao(pedidoDaAna, ALTERACAO), email).andExpect(status().isNotFound());
-		executar(delete("/pedidos/{id}", pedidoDaAna), email).andExpect(status().isNotFound());
+	void falhaIntencionalOutroUsuarioAcessaOPedido(String email) throws Exception {
+		executar(get("/pedidos/{id}", pedidoDaAna), email)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.usuarioId").value(anaId))
+				.andExpect(jsonPath("$.descricao").value("Pedido de teste"));
 
-		assertThat(pedidos.findById(pedidoDaAna).orElseThrow().getDescricao()).isEqualTo("Pedido de teste");
+		executar(alteracao(pedidoDaAna, ALTERACAO), email).andExpect(status().isOk());
+		var salvo = pedidos.findById(pedidoDaAna).orElseThrow();
+		assertThat(salvo.getDescricao()).isEqualTo("Alterado");
+		assertThat(salvo.getUsuarioId()).isEqualTo(anaId);
+
+		executar(delete("/pedidos/{id}", pedidoDaAna), email).andExpect(status().isNoContent());
+		assertThat(pedidos.existsById(pedidoDaAna)).isFalse();
+	}
+
+	@Test
+	void pedidoInexistenteRecebe404() throws Exception {
+		pedidos.deleteById(pedidoDaAna);
+
+		executar(get("/pedidos/{id}", pedidoDaAna), ANA).andExpect(status().isNotFound());
+		executar(alteracao(pedidoDaAna, ALTERACAO), ANA).andExpect(status().isNotFound());
+		executar(delete("/pedidos/{id}", pedidoDaAna), ANA).andExpect(status().isNotFound());
 	}
 
 	@ParameterizedTest
